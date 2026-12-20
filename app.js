@@ -30,7 +30,6 @@ const cents=v=>Math.round(Number(v)*100);
 const clone=d=>JSON.parse(JSON.stringify(d));
 const storageKey='bins-v1', remote=location.protocol!=='file:';
 const hosted=document.documentElement.hasAttribute('data-private-site');
-const cloudflare=document.documentElement.hasAttribute('data-cloudflare-site');
 // The private host handles sign-in. Never send local ledger data in this link.
 const sharedURL='https://bins-rounds-liogrl9.perspectivespacela.chatgpt.site/';
 const launchKey='bins-open-shared';
@@ -99,6 +98,7 @@ function error(e){
 async function api(path,body){
  const r=await fetch('/api/'+path,{cache:'no-store',method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  if(r.status===401){login();throw Error('Sign in to use your shared records.')}
+ if(r.status===429)throw Error('Too many attempts. Wait a minute and try again.');
  if(r.status===409)throw Error('Another device saved first. Reload before retrying.');
  if(!r.ok)throw Error('Could not save or load your records. Check the server.');
  return r.json();
@@ -106,10 +106,6 @@ async function api(path,body){
 function login(){
  ready=false;dialog.close();top.innerHTML=nav.innerHTML='';
  $('.screen').classList.remove('ready');
- if(cloudflare){
-  page.innerHTML='<div class="group empty">'+icon('bin')+'<h1>Bins</h1><a href="/">Sign in again</a></div>';
-  return;
- }
  if(hosted){
   page.innerHTML='<div class="group empty">'+icon('bin')+'<h1>Bins</h1><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Continue with ChatGPT</a>'+small('Choose Continue with Google on the next screen.')+'</div>';
   return;
@@ -611,7 +607,6 @@ document.addEventListener('click',async event=>{
  case 'exit':
   practice=false;ready=false;undo=null;dialog.close();tab='home';setDay(today());flash.hidden=true;await load();break;
  case 'logout':
-  if(cloudflare){location.assign('/cdn-cgi/access/logout');break}
   if(hosted){location.assign('/signout-with-chatgpt?return_to=%2F');break}
   await api('logout',{});location.reload();break;
  case 'csv':csv();break;
@@ -638,7 +633,7 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
  const f=Object.fromEntries(new FormData(e.target));
  if(e.target.id==='login'){
-  try{await api('login',f);await load()}catch{if($('#login-error'))$('#login-error').textContent='Sign-in failed. Check your key and try again.'}
+  try{await api('login',f);await load()}catch(e){if($('#login-error'))$('#login-error').textContent=e.message.startsWith('Too many')?e.message:'Sign-in failed. Check your key and try again.'}
  }else{
   try{submitAction(f,e.submitter?.value)}catch(err){error(err)}
  }

@@ -1,5 +1,5 @@
-// Bundle only the public app assets into the Worker, so Cloudflare Access
-// can authenticate every request directly (without a static-assets router).
+// Bundle only the public app assets into the Worker. The ledger is never
+// included; the Worker serves it from D1 after authenticating a session.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 const types={
  'index.html':'text/html; charset=utf-8',
@@ -13,7 +13,6 @@ const types={
 const assets={};
 for(const [path,type] of Object.entries(types)){
  let body=readFileSync(new URL(path,import.meta.url)).toString(path.endsWith('.png')?'base64':'utf8');
- if(path==='index.html')body=body.replace('<html lang="en">','<html lang="en" data-cloudflare-site>');
  assets['/'+path]=[type,body];
 }
 mkdirSync(new URL('.cloudflare-build/',import.meta.url),{recursive:true});
