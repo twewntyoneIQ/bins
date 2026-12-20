@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "bins",
+  "main": ".cloudflare-build/worker.mjs",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "build": { "command": "node cloudflare-build.mjs" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bins-db",
+      "database_id": "4159aa46-4e15-4c1b-a756-fb3fd88d1105"
+    }
+  ]
+}

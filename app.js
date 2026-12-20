@@ -30,6 +30,7 @@ const cents=v=>Math.round(Number(v)*100);
 const clone=d=>JSON.parse(JSON.stringify(d));
 const storageKey='bins-v1', remote=location.protocol!=='file:';
 const hosted=document.documentElement.hasAttribute('data-private-site');
+const cloudflare=document.documentElement.hasAttribute('data-cloudflare-site');
 // The private host handles sign-in. Never send local ledger data in this link.
 const sharedURL='https://bins-rounds-liogrl9.perspectivespacela.chatgpt.site/';
 const launchKey='bins-open-shared';
@@ -105,6 +106,10 @@ async function api(path,body){
 function login(){
  ready=false;dialog.close();top.innerHTML=nav.innerHTML='';
  $('.screen').classList.remove('ready');
+ if(cloudflare){
+  page.innerHTML='<div class="group empty">'+icon('bin')+'<h1>Bins</h1><a href="/">Sign in again</a></div>';
+  return;
+ }
  if(hosted){
   page.innerHTML='<div class="group empty">'+icon('bin')+'<h1>Bins</h1><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Continue with ChatGPT</a>'+small('Choose Continue with Google on the next screen.')+'</div>';
   return;
@@ -606,6 +611,7 @@ document.addEventListener('click',async event=>{
  case 'exit':
   practice=false;ready=false;undo=null;dialog.close();tab='home';setDay(today());flash.hidden=true;await load();break;
  case 'logout':
+  if(cloudflare){location.assign('/cdn-cgi/access/logout');break}
   if(hosted){location.assign('/signout-with-chatgpt?return_to=%2F');break}
   await api('logout',{});location.reload();break;
  case 'csv':csv();break;

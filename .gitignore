@@ -4,4 +4,6 @@
 bins-*.json
 bins-*.csv
 /sites/
+/.cloudflare-build/
+/.wrangler/
 
